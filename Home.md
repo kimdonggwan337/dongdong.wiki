@@ -4,4 +4,4 @@
 ## [참조] Wiki 작성
 * [Github Wiki 작성법](https://docs.github.com/ko/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-tables)
 
-#### [1. Azure](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
+* [1. Azure](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
