@@ -187,6 +187,10 @@ sonar.jdbc.username=sonar
 sonar.jdbc.password=sonar-password
 sonar.jdbc.url=jdbc:postgresql://{MY-IP}/sonar
 sonar.web.port=9000
+
+# [Elasticsearch 스토리지 경로 구성]
+sonar.path.data=/home/azureuser/workspace/sonarqubedata/data
+sonar.path.temp=/home/azureuser/workspace/sonarqube/temp
 ----------------------------------------
 
 5.1 OpenJDK(Java) 경로를 설정합니다.
@@ -235,14 +239,8 @@ http://[MY-IP]:9000
 
 ```
 
-# [Error]: 소나큐브 start 후 stop 되는 현상
 
-![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/64f895f8-9a47-4ad7-a4fc-d1515ae5c764)
-
-확인해 보니 web.log에서 
-"ERROR web[][o.s.s.p.Platform] Web server startup failed java.lang.IllegalStateException: Fail to connect to database" 로그 발생되었다.
-
-
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/a958f3ea-d82f-4a87-9c89-6573523b37a0)
 
 
 
