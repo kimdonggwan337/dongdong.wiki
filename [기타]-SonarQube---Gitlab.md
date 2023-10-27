@@ -243,5 +243,89 @@ http://[MY-IP]:9000
 ![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/a958f3ea-d82f-4a87-9c89-6573523b37a0)
 
 
+# [Gitlab 소스코드 분석]
+
+## [환경]
+ 
+* 프레임워크 / 빌드 도구: OpenJDK17 / gradle 7.6
+* 서버 HostName(IP): vm-kube-dev-001(20.196.204.49)
+* Infra: Azure VM
+* OS: Ubuntu 20.04.6 LTS
+
+## [SonarQube > Create new project]
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/6e8a0e27-b42e-4853-8b0c-52d0732a102b)
+
+
+## [Project key 생성]
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/961c743b-9be2-4839-b94b-ea89cd00f712)
+
+
+## [Provide a token 생성]
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/a1c13620-58b1-4191-accf-5accc003026e)
+
+## [설정 선택]
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/3185d124-319a-42c2-93a0-5aba94cc1c5d)
+
+## [gitlab 변수 설정]
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/f6f52f39-13dc-44bb-b13a-5f6ad643d77b)
+
+
+## [build.gradle 파일 수정]
+
+```
+plugins {
+    id "org.sonarqube" version "2.7"
+}
+
+sonarqube {
+    properties {
+        property 'sonar.host.url', 'http://20.214.182.191/:9000'
+        property 'sonar.projectKey', 'dongsonartest'
+        property 'sonar.login', '109d53b783c4d09b8811ff3c9f30aec07045ace1'
+    }
+}
+
+```
+
+## [gitlab-ci.yml 파일]
+
+```
+stages:
+  - sonar-test         
+
+sonar-test:
+  stage: sonar-test   
+  before_script:
+    - source /home/gitlab-runner/jdk/OpenJDK17.0.2.sh
+    - source /home/gitlab-runner/gradle/Gradle-7.6.sh
+  script:
+    - echo [sonar-test]
+    - gradle sonarqube -Dsonar.projectKey=$SONAR_PROJECT_NAME -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN --warning-mode all
+
+  parallel:
+    matrix:
+      - RUNNER: Azurevm_k8s
+  tags:
+    - ${RUNNER}
+  only:
+    - main
+    - dev
+  when: manual  
+```
+
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/0af4d7be-a02d-4810-8a1c-ffbe8f1cefc9)
+
+## [SonarQube 화면]
+
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/54a1fd08-5c0b-4db1-9168-a6d6d62850b9)
+
+
+
+
+
+
+
+
+
 
 
