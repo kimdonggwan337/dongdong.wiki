@@ -17,22 +17,23 @@
 * 환경에 PostgreSQL, JAVA가 설치되어 있어야 함
 * TCP 9000 포트가 개방되어 있어야 함.(Azure VM을 사용하므로 Azure Portal에서 네트워크 설정을 통해 열어줌)
 
-## [OpenJDK] 다운로드
+## [OpenJDK] 다운로드(SonarQube 7.9.1는 JAVA 버전 11 이상 버전을 사용해야된다)
 
 ```
 ### 해당 서버는 TEST용이므로 여러 OpenJDK Version을 사용할 수도 있어서 바이너리 파일로 설치 
 
 $ pwd
 /home/azureuser
-$ mkdir jdk17.0.2
-$ wget https://download.java.net/java/GA/jdk17.0.2/dfd4a8d0985749f896bed50d7138ee7f/8/GPL/openjdk-17.0.2_linux-x64_bin.tar.gz
-$ tar xvf openjdk-17.0.2_linux-x64_bin.tar.gz
-$ rm -rf openjdk-17.0.2_linux-x64_bin.tar.gz
+$ mkdir jdk
+$ wget https://builds.openlogic.com/downloadJDK/openlogic-openjdk/11.0.17+8/openlogic-openjdk-11.0.17+8-linux-x64.tar.gz
+$ tar xvf openlogic-openjdk-11.0.17+8-linux-x64.tar.gz
+$ rm -rf openlogic-openjdk-11.0.17+8-linux-x64.tar.gz
 $ vi OpenJDK17.sh
-export JAVA_HOME=/home/azureuser/jdk17.0.2/jdk-17.0.2
+export JAVA_HOME=/home/azureuser/jdk/jdk11.0.17
 export PATH=${JAVA_HOME}/bin:${PATH}
 $ chmod +x OpenJDK17.sh
 $ source OpenJDK17.sh
+$ mv openlogic-openjdk-11.0.17+8-linux-x64 jdk11.0.17
 $ java --version
 openjdk 17.0.2 2022-01-18
 OpenJDK Runtime Environment (build 17.0.2+8-86)
@@ -127,7 +128,119 @@ $ sudo systemctl kill postgresql.service
 ![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/5456a31d-4763-4ecc-a46d-1d70ee278edd)
 
 
+# [SonarQube] 다운로드
 
+```
+# workspace 디렉터리를 생성합니다.
+$ export LINDAREX_WORKSPACE=${HOME}/workspace
+$ mkdir -p ${LINDAREX_WORKSPACE}
+
+1. sonarqube 파일 내려받기
+$ wget -P ${LINDAREX_WORKSPACE} https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-7.9.1.zip
+
+2. 내려받은 파일 압축 해제
+$ unzip -q ${LINDAREX_WORKSPACE}/sonarqube-7.9.1.zip -d ${LINDAREX_WORKSPACE}
+
+3. Symbolic link 설정
+$ ln -s ${LINDAREX_WORKSPACE}/sonarqube-7.9.1 ${LINDAREX_WORKSPACE}/sonarqube
+
+4. PostgreSQL 설정 sonarqube와 연동 될 사용자 계정과 데이터베이스(Database)를 생성합니다.
+4.1. postgres 계정 로그인
+$ sudo su - postgres
+
+4.2. psql utility 실행
+$ psql postgres
+
+4.3. 사용자 생성
+postgres=# create user sonar;
+
+4.4. 사용자 Role 설정
+postgres=# alter role sonar with createdb;
+
+4.5. 사용자 비밀번호 설정
+$ postgres=# alter user sonar with encrypted password 'sonar-password';
+$ postgres=# alter user postgres password 'postgres-password';
+
+생성한 사용자 정보를 조회합니다.
+$ postgres=# \du
+
+4.6. Database 생성
+postgres=# create database sonar owner sonar;
+
+4.7. Privileges 설정
+postgres=# grant all privileges on database sonar to sonar;
+
+생성한 Database를 조회합니다.
+postgres=# \l
+
+4.8. psql utility 종료
+postgres=# \q
+
+4.9. postgres 계정 로그아웃
+$ exit
+
+5. sonarqube 설정
+위에서 생성한 PostgreSQL 사용자 정보와 Database 정보, sonarqube UI의 포트를 설정합니다.
+$ vi ${LINDAREX_WORKSPACE}/sonarqube/conf/sonar.properties
+----------------------------------------
+sonar.jdbc.username=sonar
+sonar.jdbc.password=sonar-password
+sonar.jdbc.url=jdbc:postgresql://{MY-IP}/sonar
+sonar.web.port=9000
+----------------------------------------
+
+5.1 OpenJDK(Java) 경로를 설정합니다.
+$ vi ${LINDAREX_WORKSPACE}/sonarqube/conf/wrapper.conf
+----------------------------------------
+wrapper.java.command=/home/azureuser/jdk/jdk11.0.17/bin/java
+----------------------------------------
+
+
+6. Max map count 설정
+$ sudo vi /etc/profile
+----------------------------------------
+sudo sysctl -w vm.max_map_count=262144
+----------------------------------------
+sonarqube를 Linux에 설치 시, 아래 사항이 요구됩니다.
+
+vm.max_map_count :: 262144 이상
+fs.file-max :: 65536 이상
+file descriptors :: 65536 이상
+threads :: 4096 이상
+sonarqube 설치 시 필요 요구사항에 대한 자세한 정보는 https://docs.sonarqube.org/latest/requirements/requirements/를 확인해 주시기 바랍니다.
+
+
+
+수정 내역 적용을 위해 아래 명령어를 입력합니다.
+$ sudo source /etc/profile
+
+
+
+
+7. 스크립트로 sonarqube 서비스(service) 관리
+7.1. sonarqube service 시작
+$ ${LINDAREX_WORKSPACE}/sonarqube/bin/linux-x86-64/sonar.sh start
+
+7.2. sonarqube service 중지
+$ ${LINDAREX_WORKSPACE}/sonarqube/bin/linux-x86-64/sonar.sh stop
+
+7.3. sonarqube service 재시작
+$ ${LINDAREX_WORKSPACE}/sonarqube/bin/linux-x86-64/sonar.sh restart
+
+7.3. sonarqube service 상태 조회
+$ ${LINDAREX_WORKSPACE}/sonarqube/bin/linux-x86-64/sonar.sh status
+
+8. 웹브라우저로 sonarqube 접속
+http://[MY-IP]:9000
+
+```
+
+# [Error]: 소나큐브 start 후 stop 되는 현상
+
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/64f895f8-9a47-4ad7-a4fc-d1515ae5c764)
+
+확인해 보니 web.log에서 
+"ERROR web[][o.s.s.p.Platform] Web server startup failed java.lang.IllegalStateException: Fail to connect to database" 로그 발생되었다.
 
 
 
