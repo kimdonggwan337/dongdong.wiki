@@ -143,6 +143,23 @@ $ terraform destroy
 ![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/0ade7f88-8f5b-4462-bab1-d379164e87bc)
 
 
+# [terraform resource]
+```
+resource "local_file" "abc" {
+  content  = "abc!"
+  filename = "${path.module}/abc.txt"
+
+}
+
+resource "local_file" "def" {
+  content  = local_file.abc.content     # abc 파일 내용을 def에 삽입
+  filename = "${path.module}/def.txt"
+
+}
+$ terraform apply
+```
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/0235ed28-86de-44a2-8730-9bcddd57e10d)
+
 
 
 
