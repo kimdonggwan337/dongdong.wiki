@@ -7,3 +7,12 @@
 # [Azure]
 
 * [010. [Azure] VM Kubernetes 구축 실습](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
+* [010. [Azure] VM Kubernetes 구축 실습](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
+* [010. [Azure] VM Kubernetes 구축 실습](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
+* [010. [Azure] VM Kubernetes 구축 실습](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
+* [010. [Azure] VM Kubernetes 구축 실습](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
+* [010. [Azure] VM Kubernetes 구축 실습](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
+* [010. [Azure] VM Kubernetes 구축 실습](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
+* [010. [Azure] VM Kubernetes 구축 실습](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
+* [010. [Azure] VM Kubernetes 구축 실습](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
+* [010. [Azure] VM Kubernetes 구축 실습](https://github.com/kimdonggwan337/dongdong/wiki/010.-%5BAzure%5D-VM-Kubernetes-%EA%B5%AC%EC%B6%95-%EC%8B%A4%EC%8A%B5)
