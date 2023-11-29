@@ -214,12 +214,6 @@ build:
 ```
 
 
-![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/d11735c9-81a3-4b08-ad15-6053062294ea)
-
-
- 
-
-![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/8c12501d-6758-4107-b93a-540ec44d8a01)
 
 
 
