@@ -69,6 +69,21 @@ jenkins@9100e049e4e3:/$ cat /var/jenkins_home/secrets/initialAdminPassword
 # 빌드 수행
 ![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/7e4d4f13-d17b-4532-bb18-44ae910815b9)
 
+# Jenkins Agent 추가
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/e6416776-2998-4e21-9e27-8e77b64371d1)
+
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/d83388d0-2f05-470f-bfbb-585e839e9517)
+
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/610bbe1c-8678-4b48-82ab-e60c4a239658)
+
+# 노드 서버 접속 후 위 커멘트 입력
+```
+$ curl -sO http://20.214.182.191:31111/jnlpJars/agent.jar
+$ java -jar agent.jar -jnlpUrl http://20.214.182.191:31111/computer/test%2Dnode2/jenkins-agent.jnlp -secret 5f359463c85d76b393c0c606d782bd42aae39a1ee0c5029127b183895029dc7f -workDir "/home/azureuser/docker/agent"
+```
+
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/1acbbaa6-56e7-4b70-b12c-d29f4ad1f08e)
+
 
 
 # [참조]
