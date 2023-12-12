@@ -80,3 +80,36 @@ $ rm -rf  /etc/gitlab
 $ rm -rf  /var/log/gitlab
 ```
 
+# [Gitlab prometheus 설정 활성화] "Linux 패키지"를 사용하는 독립형 Prometheus
+* https://docs.gitlab.com/ee/administration/monitoring/prometheus/
+
+```
+$ sudo vi /etc/gitlab/gitlab.rb
+roles ['monitoring_role']
+
+# Prometheus
+prometheus['listen_address'] = '0.0.0.0:9090'
+prometheus['monitor_kubernetes'] = false
+
+# 아래 그라파나는 참조 문서에는 나와있지만 gitlab 16.0 이상 버전에서는 사용 불가하므로 제거
+# Grafana
+# grafana['enable'] = true
+# grafana['admin_password'] = 'toomanysecrets'
+# grafana['disable_login_form'] = false
+
+# Enable service discovery for Prometheus
+consul['enable'] = true
+consul['monitoring_service_discovery'] = true
+consul['configuration'] = {
+   retry_join: %w(10.0.0.1 10.0.0.2 10.0.0.3), # The addresses can be IPs or FQDNs
+}
+
+# Nginx - For Grafana access
+nginx['enable'] = true
+
+gitlab_rails['prometheus_address'] = 'localhost:9090'
+
+```
+
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/5e0e9148-9b76-499f-b4a1-52bad74e7ca2)
+
