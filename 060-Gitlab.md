@@ -9,8 +9,11 @@
 
 # [환경]
 * OS: ubuntu:20.04
-* Infra: Azure Cloud VM
+* Infra: Azure Cloud VM(Standard D2as v5)
+* vCPU: 2
+* RAM: 8GiB
 * 소프트웨어: Prometheus, Grafana
+
 
 # [Gitlab 참조 사이트]
 * https://about.gitlab.com/install
@@ -18,5 +21,62 @@
 
 ![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/3d8a3f3b-310e-4430-b7b1-75339944907a)
 
+# [Gitlab 설치] 
 
+```
+# [GitLab dependencies 팩키지 설치] 
+$ sudo apt-get update
+$ sudo apt-get install -y curl openssh-server ca-certificates tzdata perl
+$ sudo apt-get install -y postfix
+
+# [GitLab 레파지토리 추가]
+$ curl https://packages.gitlab.com/install/repositories/gitlab/gitlab-ee/script.deb.sh | sudo bash
+
+# [GitLab 설치]
+$ sudo apt-get install gitlab-ee
+
+
+# [GitLab 환경파일 수정 (gitlab.rb)]
+$ sudo vi /etc/gitlab/gitlab.rb  
+
+# [웹에서 접속할 URL 설정]
+external_url 'http://20.214.182.191:6060'
+
+# [GitLab 환경 파일 적용 및 상태 확인] /etc/gitlab/gitlab.rb 파일 변경 후 gitlab-ctl reconfigure 명령 수행 
+$ gitlab-ctl reconfigure: gitlab 변경 파일 재구성 및 재기동 
+$ gitlab-ctl stop: 중지
+$ gitlab-ctl start: 시작
+$ gitlab-ctl restart: 재시작 
+$ gitlab-ctl status: 상태 확인
+
+# [GitLab 접속 패스워드 확인]
+$ sudo cat /etc/gitlab/initial_root_password
+----------------------생략----------------------
+Password: EB1uIyqRx0gKHufzCqLui4UgRd/8++zv2NRQDHYZTks=
+------------------------------------------------
+
+```
+
+# [Gitlab 접속]
+* ID: root
+* PWD: [initial_root_password]
+
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/2445a4a0-c692-4665-9042-888473018515)
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/097d1056-5db8-4777-98cd-838337852a1d)
+
+
+# [Gitlab 삭제]
+
+```
+$ sudo gitlab-ctl cleanse
+$ sudo gitlab-ctl uninstall
+$ sudo apt remove gitlab-ee
+$ sudo apt purge gitlab-ee
+ 
+ 
+$ rm -rf  /opt/gitlab 
+$ rm -rf  /var/opt/gitlab 
+$ rm -rf  /etc/gitlab 
+$ rm -rf  /var/log/gitlab
+```
 
