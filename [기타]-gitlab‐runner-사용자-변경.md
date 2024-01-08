@@ -22,3 +22,6 @@ fi
 ```
 
 ![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/47b748ae-d51f-4dbb-9b62-683d4933b8c6)
+
+
+* 참조:https://docs.gitlab.com/runner/shells/index.html#shell-profile-loading
