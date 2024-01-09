@@ -25,3 +25,10 @@ fi
 
 
 * 참조:https://docs.gitlab.com/runner/shells/index.html#shell-profile-loading
+
+
+### Ubuntu 포트 변경
+```
+sudo vi /etc/ssh/sshd_config
+port 포트번호
+sudo systemctl restart ssh
