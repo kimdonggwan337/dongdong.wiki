@@ -306,3 +306,54 @@ $ terraform apply
 
 
 
+### 기존 리소스 수정 (태그 추가)
+```
+$ vi main.tf
+resource "azurerm_resource_group" "rg" {
+  name     = "myTFResourceGroup"
+  location = "westus2"
+
+  tags = {
+    Environment = "Terraform Getting Started"
+    Team = "DevOps"
+  }
+}
+```
+* 서버 적용
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/6ca754e4-3090-42c1-8e15-efeb20eed5c6)
+
+* Azure Portal
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/204b6dd7-2ac3-43fa-9014-693908591a7b)
+
+
+### 변수 정의 (variables.tf)
+```
+$ vi variables.tf
+variable "resource_group_name" { 
+  default  =  "dongrg-New-resource-group1" 
+}
+```
+
+### 변수로 리소스그룹 업데이트(main.tf)
+```
+resource "azurerm_resource_group" "rg" {
+  name     = var.resource_group_name
+  location = "Korea Central"
+
+  tags = {
+    Environment = "Terraform Getting Started"
+    Team        = "DevOps"
+  }
+}
+$ terraform apply ### 구성 적용
+```
+
+### resource group name 수정
+#### 기존 rg-serviceSRE.... 리소스 그룹은 엮여있는 리소스가 많아 TEST하기에 적합하지 않아서 dongrg-resource-group1으로 다시 생성, 위 변수 적용 후 apply 실행
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/d416d90e-cd3f-4a4c-992b-6cfbfa8ef612)
+
+
+
+
+
+
