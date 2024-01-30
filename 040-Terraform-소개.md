@@ -161,7 +161,148 @@ $ terraform apply
 ![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/0235ed28-86de-44a2-8730-9bcddd57e10d)
 
 
+### terraform docker images
 
+```
+$ mkdir /home/azureuser/terraform/learn-terraform-docker-container
+$ cd /home/azureuser/terraform/learn-terraform-docker-container
+$ vi main.tf
+terraform {
+  required_providers {
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 3.0.1"
+    }
+  }
+}
+
+provider "docker" {}
+
+resource "docker_image" "nginx" {
+  name         = "nginx"
+  keep_locally = false
+}
+
+resource "docker_container" "nginx" {
+  image = docker_image.nginx.image_id
+  name  = "tutorial"
+
+  ports {
+    internal = 80
+    external = 8000
+  }
+}
+
+$ terraform init  ### 테라폼 프로젝트를 초기화하는 명령어, 테라폼이 필요한 리소스를 관리하기 위한 설정 파일들을 읽고, 플러그인들을 다운로드하여 프로젝트를 사용할 수 있는 상태로 만듬.
+$ terraform apply 
+$ docker ps
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS         PORTS                  NAMES
+cb382331479f   a8758716bb6a   "/docker-entrypoint.…"   10 seconds ago   Up 9 seconds   0.0.0.0:8000->80/tcp   tutorial
+
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/bf40288a-0732-4dc2-8a06-ebcc2fbe1724)
+
+
+```
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/bf40288a-0732-4dc2-8a06-ebcc2fbe1724)
+
+```
+$ terraform destroy ### Terraform을 사용하여 생성한 인프라 리소스를 삭제하는 명령어, 테라폼은 설정 파일에 정의된 모든 리소스를 식별하고, 해당 리소스를 삭제하여 클라우드 인프라를 정리.
+```
+
+### terraform Azure 연동
+
+* Azure SP 생성: https://learn.microsoft.com/en-us/cli/azure/azure-cli-sp-tutorial-1?tabs=bash 
+* Azure CLI Install: https://learn.microsoft.com/ko-kr/cli/azure/install-azure-cli
+
+
+```
+$ az login ### 화면에 보이는 URL  접속 토큰 코드 입력 후 확인
+$ az account set --subscription "subscription-id" ### 사용하는 구독 로그인
+$ az ad sp create-for-rbac --role="Contributor" --scopes="/subscriptions/<SUBSCRIPTION_ID>"
+
+Creating 'Contributor' role assignment under scope '/subscriptions/subscription-id'
+The output includes credentials that you must protect. Be sure that you do not include these credentials in your code or check the credentials into your source control. For more information, see https://aka.ms/azadsp-cli
+{
+  "appId": "xxxxxx-xxx-xxxx-xxxx-xxxxxxxxxx",
+  "displayName": "azure-cli-2022-xxxx",
+  "password": "xxxxxx~xxxxxx~xxxxx",ㅂ
+  "tenant": "xxxxx-xxxx-xxxxx-xxxx-xxxxx"
+}
+
+$ vi azuresp.sh ### 환경 변수 선언
+export ARM_CLIENT_ID="<APPID_VALUE>"
+export ARM_CLIENT_SECRET="<PASSWORD_VALUE>"
+export ARM_SUBSCRIPTION_ID="<SUBSCRIPTION_ID>"
+export ARM_TENANT_ID="<TENANT_VALUE>"
+
+$ vi main.tf
+terraform {
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 3.0.2"
+    }
+  }
+
+  required_version = ">= 1.1.0"
+}
+
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "rg" {
+  name     = "rg-serviceSREdong-cicd-dev-001"
+  location = "Korea Central"
+}
+
+$ terraform init
+$ terraform fmt       ### 포멧
+$ terraform validate  ### 검증
+$ terraform apply
+--------------ERROR-------------------- ### 변수 설정의  SP가 구독에 권한이 없어서 발생한 오류, 구독에 엑세스 권한 부여 (기여자)
+│ Error: Unable to list provider registration status, it is possible that this is due to invalid credentials or the service principal does not have permission to use the Resource Manager API, Azure error: resources.ProvidersClient#List: Failure responding to request: StatusCode=403 -- Original Error: autorest/azure: Service returned an error. Status=403 Code="AuthorizationFailed" Message="The client 'fa4f87cd-b14e-4094-826b-07973224da43' with object id 'fa4f87cd-b14e-4094-826b-07973224da43' does not have authorization to perform action 'Microsoft.Resources/subscriptions/providers/read' over scope '/subscriptions/14c433b3-e0c0-43ad-ac68-b01d74dbf8f2' or the scope is invalid. If access was recently granted, please refresh your credentials."
+│
+│   with provider["registry.terraform.io/hashicorp/azurerm"],
+│   on main.tf line 12, in provider "azurerm":
+│   12: provider "azurerm" {
+---------------------------------------
+$ terraform apply
+│ Error: A resource with the ID "/subscriptions/14c433b3-e0c0-43ad-ac68-b01d74dbf8f2/resourceGroups/rg-serviceSREdong-cicd-dev-001" already exists - to be managed via Terraform this resource needs to be imported into the State. Please see the resource documentation for "azurerm_resource_group" for more information.
+│
+│   with azurerm_resource_group.rg,
+│   on main.tf line 16, in resource "azurerm_resource_group" "rg":
+│   16: resource "azurerm_resource_group" "rg" {
+### rg-serviceSREdong-cicd-dev-001 이미 존재하여 새로 생성 불가한 Error
+
+$ terraform import azurerm_resource_group.rg /subscriptions/14c433b3-e0c0-43ad-ac68-b01d74dbf8f2/resourceGroups/rg-serviceSREdong-cicd-dev-001
+### terraform impor 리소스를 가져온 후에는 Terraform으로 해당 리소스를 관리할 수 있습니다.
+
+$ terraform apply
+
+azurerm_resource_group.rg: Refreshing state... [id=/subscriptions/14c433b3-e0c0-43ad-ac68-b01d74dbf8f2/resourceGroups/rg-serviceSREdong-cicd-dev-001]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration and found no differences, so no changes are needed.
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+```
+
+```
+
+# main.tf 아래 가상 네트워크 생성 추가
+resource "azurerm_virtual_network"  "vnet"  { 
+  name                 =  "myTFVnet" 
+  address_space        =  [ "10.0.0.0/16" ] 
+  location             =  "westus2" 
+  resource_group_name  = azurerm_resource_group.rg.name }
+
+$ terraform apply
+
+```
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/894decc3-1393-4363-92c7-2f04116a114a)
 
 
 
