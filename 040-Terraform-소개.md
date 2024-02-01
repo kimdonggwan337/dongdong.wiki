@@ -352,6 +352,46 @@ $ terraform apply ### 구성 적용
 #### 기존 rg-serviceSRE.... 리소스 그룹은 엮여있는 리소스가 많아 TEST하기에 적합하지 않아서 dongrg-resource-group1으로 다시 생성, 위 변수 적용 후 apply 실행
 ![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/d416d90e-cd3f-4a4c-992b-6cfbfa8ef612)
 
+### terraform cloud 마이크레이션
+* 가입: https://developer.hashicorp.com/terraform/tutorials/cloud-get-started/cloud-sign-up
+* 토큰 발행: https://developer.hashicorp.com/terraform/tutorials/cloud-get-started/cloud-login
+```
+$ vi main.tf
+terraform {
+  required_version = ">= 1.1.0"
+  required_providers {
+    azurerm = {
+      source = "hashicorp/azurerm"
+      version = "~> 3.0.2"
+    }
+  }
+  cloud {                                           ### 추가
+    organization = "<ORG_NAME>"
+    workspaces {
+      name = "learn-terraform-azure"
+    }
+  }                                                 ###
+}
+
+provider "azurerm" {
+  features {}
+}
+$ terraform login
+yes > ESC > file > exit >  토큰값 입력
+```
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/66c9d1f7-cac4-477e-ae98-bebd007609ee)
+
+### Azure SP 변수 추가
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/9e1a0d1f-8192-4ee3-af0e-8e4fce410702)
+
+```
+$ az login
+$ az account set --subscriptiom "subscription ID"
+$ terraform apply
+```
+![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/2f6dac45-09ac-4c1e-85b6-2d61ca193792)
+
+
 
 
 
