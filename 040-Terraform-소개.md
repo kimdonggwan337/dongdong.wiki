@@ -50,10 +50,11 @@
 
 ## [terraform destroy]
 * 모든 개체 제거
+* * 특정 프로바이드 제거는 main.tf 파일에서 코드 삭제 > terraform apply > 특정 개체 제거 완료
 
 ## [terraform fmt]
-* format or reformat의 줄임 표시로 terraform fmt 명령어로 커맨드 수행
-* 테라폼 구성 파일을 표준 형식과 표준 스타일로 적용하는 데 사용(코드 협업 과정에서 작업자별로 코드 작성에 쓰인 정렬, 빈칸, 내려쓰기 등의 규칙이 다른 경우에 유용)
+* format or reformat의 줄임 표시로 terraform fmt 명령어로 커맨드 수행, **main.tf 파일 정렬 기능**
+
 
 
 ## [terraform 자동완성]
