@@ -35,7 +35,7 @@
 ## [terraform init]
 * 자동화 구성을 위한 파이프라인 설계 시 테라폼을 실행하는 시점에 필수적으로 요청되는 명령
 * 자바의 pom.xml, Node.js처럼 구성에서 필요한 의존성 정의를 읽고, 최초 실행 시 실행에 필요한 아티팩트나 라이브러리를 다운로드하고 준비시키는 역할
-* * resource "<리소스 유형>" 리소스 유형 프로바이드 설치 시 필요, 예 도커 리소스 유형 추가 apply > 실행확인 > local_file 리소스 유형 추가 > apply > 실패 > init -upgrade 실행 > apply > 정상 작동 
+  * resource "<리소스 유형>" 리소스 유형 프로바이드 설치 시 필요, 예 도커 리소스 유형 추가 apply > 실행확인 > local_file 리소스 유형 추가 > apply > 실패 > init -upgrade 실행 > apply > 정상 작동 
 
 ## [terraform plan] 
 * 인프라스트럭처 코드를 실행하기 전에 실행 계획을 생성하는 역할
@@ -50,12 +50,10 @@
 
 ## [terraform destroy]
 * 모든 개체 제거
-* * 특정 프로바이드 제거는 main.tf 파일에서 코드 삭제 > terraform apply > 특정 개체 제거 완료
+  * 특정 프로바이드 제거는 main.tf 파일에서 코드 삭제 > terraform apply > 특정 개체 제거 완료
 
 ## [terraform fmt]
 * format or reformat의 줄임 표시로 terraform fmt 명령어로 커맨드 수행, **main.tf 파일 정렬 기능**
-
-
 
 ## [terraform 자동완성]
 ```
@@ -71,7 +69,7 @@ $ source ~/.bashrc
 
 
 
-### terraform docker images
+# terraform docker images
 
 ```
 $ mkdir /home/azureuser/terraform/learn-terraform-docker-container
@@ -103,23 +101,18 @@ resource "docker_container" "nginx" {
   }
 }
 
-$ terraform init  ### 테라폼 프로젝트를 초기화하는 명령어, 테라폼이 필요한 리소스를 관리하기 위한 설정 파일들을 읽고, 플러그인들을 다운로드하여 프로젝트를 사용할 수 있는 상태로 만듬.
+$ terraform init  
+$ terraform fmt
+$ terraform plan
 $ terraform apply 
 $ docker ps
 CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS         PORTS                  NAMES
 cb382331479f   a8758716bb6a   "/docker-entrypoint.…"   10 seconds ago   Up 9 seconds   0.0.0.0:8000->80/tcp   tutorial
-
-![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/bf40288a-0732-4dc2-8a06-ebcc2fbe1724)
-
-
+$ terraform destroy
 ```
 ![image](https://github.com/kimdonggwan337/dongdong/assets/76460594/bf40288a-0732-4dc2-8a06-ebcc2fbe1724)
 
-```
-$ terraform destroy ### Terraform을 사용하여 생성한 인프라 리소스를 삭제하는 명령어, 테라폼은 설정 파일에 정의된 모든 리소스를 식별하고, 해당 리소스를 삭제하여 클라우드 인프라를 정리.
-```
-
-### terraform Azure 연동
+# terraform Azure 연동
 
 * Azure SP 생성: https://learn.microsoft.com/en-us/cli/azure/azure-cli-sp-tutorial-1?tabs=bash 
 * Azure CLI Install: https://learn.microsoft.com/ko-kr/cli/azure/install-azure-cli
@@ -167,8 +160,8 @@ resource "azurerm_resource_group" "rg" {
 }
 
 $ terraform init
-$ terraform fmt       ### 포멧
-$ terraform validate  ### 검증
+$ terraform fmt       
+$ terraform plan  
 $ terraform apply
 --------------ERROR-------------------- ### 변수 설정의  SP가 구독에 권한이 없어서 발생한 오류, 구독에 엑세스 권한 부여 (기여자)
 │ Error: Unable to list provider registration status, it is possible that this is due to invalid credentials or the service principal does not have permission to use the Resource Manager API, Azure error: resources.ProvidersClient#List: Failure responding to request: StatusCode=403 -- Original Error: autorest/azure: Service returned an error. Status=403 Code="AuthorizationFailed" Message="The client 'fa4f87cd-b14e-4094-826b-07973224da43' with object id 'fa4f87cd-b14e-4094-826b-07973224da43' does not have authorization to perform action 'Microsoft.Resources/subscriptions/providers/read' over scope '/subscriptions/14c433b3-e0c0-43ad-ac68-b01d74dbf8f2' or the scope is invalid. If access was recently granted, please refresh your credentials."
