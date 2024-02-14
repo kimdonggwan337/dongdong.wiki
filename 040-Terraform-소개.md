@@ -164,12 +164,15 @@ resource "aws_instance" "EC2-dong-dev-001" {
 
   subnet_id                   = aws_subnet.subnet-dong-dev-001.id
   key_name                    = aws_key_pair.key-dong-dev-001.key_name
-  associate_public_ip_address = true  # 자동 공용 IP 할당
+  associate_public_ip_address = true # 자동 공용 IP 할당
+  vpc_security_group_ids      = [aws_security_group.security-dong-dev-001.id]
+
 
   tags = {
     Name = "EC2-kdg-dev-001"
   }
 }
+
 
 ```
 
