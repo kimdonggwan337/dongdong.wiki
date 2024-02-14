@@ -63,9 +63,115 @@ $ source ~/.bashrc
 
 
 
+# AWS terraform
+* VPC > 서브넷 > 보안 그룹 > 키 페어 > EC2 생성
 
 
+```
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 4.16"
+    }
+  }
 
+  required_version = ">= 1.2.0"
+}
+
+# Terraform AWS Provider 설정
+provider "aws" {
+  region = "ap-northeast-2" # 원하는 리전으로 변경하세요
+}
+
+# VPC 리소스 정의
+resource "aws_vpc" "vpc-dong-dev-001" {
+  cidr_block       = "10.160.0.0/16" # 원하는 CIDR 블록으로 변경하세요
+  instance_tenancy = "default"
+
+  tags = {
+    Name = "vpc-kdg-dev-001" # VPC 이름을 원하는 대로 변경하세요
+  }
+}
+
+# 서브넷 리소스 정의
+resource "aws_subnet" "subnet-dong-dev-001" {
+  vpc_id                  = aws_vpc.vpc-dong-dev-001.id
+  cidr_block              = "10.160.0.0/24" # 원하는 CIDR 블록으로 변경하세요
+  map_public_ip_on_launch = true
+
+  tags = {
+    Name = "subnet-kdg-dev-001" # 서브넷 이름을 원하는 대로 변경하세요
+  }
+}
+
+resource "aws_security_group" "security-dong-dev-001" {
+  # 보안 그룹 설명
+  description = "Security group required before creating EC"
+
+  # VPC ID
+  vpc_id = aws_vpc.vpc-dong-dev-001.id
+
+  # 인바운드 80 port 모두 허용
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # 인바운드 22 port 모두 허용
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # 인바운드 443 port 모두 허용
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # 아웃바운드 모두 허용
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "security-kdg-dev-001" # 보안그룹 이름
+  }
+
+}
+
+resource "aws_key_pair" "key-dong-dev-001" {
+
+  key_name = "key-kdg-dev-001"
+  # 공개 키의 경로 지정
+  public_key = file("~/.ssh/id_rsa.pub")
+
+}
+
+resource "aws_instance" "EC2-dong-dev-001" {
+  ami           = "ami-09eb4311cbaecf89d"
+  instance_type = "t2.micro"
+
+  subnet_id                   = aws_subnet.subnet-dong-dev-001.id
+  key_name                    = aws_key_pair.key-dong-dev-001.key_name
+  associate_public_ip_address = true  # 자동 공용 IP 할당
+
+  tags = {
+    Name = "EC2-kdg-dev-001"
+  }
+}
+
+```
 
 
 
