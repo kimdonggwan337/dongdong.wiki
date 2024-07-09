@@ -38,3 +38,14 @@ fi
 sudo vi /etc/ssh/sshd_config
 port 포트번호
 sudo systemctl restart ssh
+
+```
+
+### git 버전 업 
+* 참조: https://git-scm.com/downloads
+```
+sudo apt-get remove git
+sudo add-apt-repository ppa:git-core/ppa
+sudo apt-get install -y git
+
+```
