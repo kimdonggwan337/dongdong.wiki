@@ -10,6 +10,8 @@ pidfile /var/run/redis.pid | daemon 실행시 pid가 저장될 파일 경로
 loglevel notice | 인스턴스 동작 중에 출력하는 로그의 레벨을 지정 함. (debug/verbose,notice,warning 중에 선택 할 수 있음)
 logfile "/home/redis/conf/redis.log" | 로그가 저장되는 경로와 파일명을 지정
 databases 16 | 레디스에서 제공하는 논리적으로 분리된 데이터 저장공간. 16개로 분리된 데이터 저장 공간을 사용
+
+
 Snapshotting | 레디스는 메모리의 데이터를 영구 저장하기 위하여 dump.rdb 파일에 메모리의 내용을 기록한다. 스냅샷 이벤트가 발생 하면 메모리의 내용을 dump.rdb에 저장한다.스냅샵 이벤트에 의해서 dump.rdb 파일에 저장 중에 오류(물리적 디스크 오류, 여유공간 부족등) 가 발생하면 레디스는 모든 쓰기 요청을 거부 한다.
 save 900 1save 300 10save 60 10000 | 스냅샷 이벤트가 발생 하는 주기를 설정 한다. svae 단위시간(초) 키변경회수 로 저장한다.  save 300 10 (300초 또는 키 변경이 10개 발생하면 스냅샷 이벤트 발생)
 stop-writes-on-bgsave-error yes | No : 스냅샷 요청에 의해서 dump.rdb에 내용을 저장하는 중에 쓰기 오류가 발생 할 경우에도, 쓰기 요청을 에러 없이 처리
@@ -27,8 +29,19 @@ repl-timeout 60 | 마스터 서버와 복제 서버간에 연결이 끊겼다고
 repl-disable-tcp-nodelay no |  
 replica-priority 100 | 마스터 노드가 다운되었을 때, 슬레이브 노드들 중 다음 마스터의 우선 순위 될지 우선순위를 정함(숫자가 적을수록 우선순위가 높음)
 LIMITS |  
+
+
 maxmemory 100mb | 레디스 인스턴스가 데이터를 저장하기 위하여 사용할 메모리 크기를 지정
-maxmemory-policy volatile-lru | 레디스에서 저장한 데이터가 maxmemory를 넘을 경우, 메모리 정리를 어떻게 할지에 대한 정책 지정volatile-lru : 만기시각이 설정된 key 들 중에서 LRU algorithm 에 의해 key 를 골라 삭제allkeys-lru : LRU algorithm 에 의해 key 를 골라 삭제volatile-random : 만기시각이 설정된 key 들 중에서 랜덤하게 key 를 골라 삭제allkeys-random : 랜덤하게 key 를 골라 삭제volatile-ttl : 만기시각이 설정된 key 들 중에서 만기시각이 가장 가까운 key 를 골라 삭제noeviction : 어떤 key도 삭제하지 않고 error on write operations 를 돌려준다.
+maxmemory-policy volatile-lru | 
+레디스에서 저장한 데이터가 maxmemory를 넘을 경우, 메모리 정리를 어떻게 할지에 대한 정책 지정
+
+volatile-lru : 만기시각이 설정된 key 들 중에서 LRU algorithm 에 의해 key 를 골라 삭제
+allkeys-lru : LRU algorithm 에 의해 key 를 골라 삭제
+volatile-random : 만기시각이 설정된 key 들 중에서 랜덤하게 key 를 골라 삭제
+allkeys-random : 랜덤하게 key 를 골라 삭제volatile-ttl : 만기시각이 설정된 key 들 중에서 만기시각이 가장 가까운 key 를 골라 삭제
+noeviction : 어떤 key도 삭제하지 않고 error on write operations 를 돌려준다.
+
+
 APPEND ONLY FILE | Redis에서 데이터 영속성을 확보하기 위해 "모든 쓰기 명령을 로그에 기록"하는 방식
 appendonly no | AOF 기능의 사용 여부를 설정 한다.
 appendfilename "appendonly.aof" | AOF파일명을 지정 함. 필요 시 경로까지 설정해 줄 수 있다.
@@ -40,8 +53,12 @@ aof-load-truncated yes | 레디스 시작 시 AOF 파일을 메모리로 로드�
 SLOW LOG | 레디스의 데이터 처리는 모두 레디스 명령어에 기반을 한다. 즉, 레디스에서의 쿼리는 데이터 처리 명령어와 같다. 슬로우 쿼리는 느리게 수행되는 명령어를 뜻한다.
 slowlog-log-slower-than 10000 | 슬로우 쿼리 수행 시간을 지정, 단위는 마이크로 초(1/1000000)지정한 시간보다 오래 걸리는 명령들은 slowlog-max-len 설정에 지정된 개수만큼 메모리에 저장, 레디스가 재 기동되면 슬로우 로그는 삭제slowlog-max-len값보다 많은 슬로우 로그가 생성되면 가장 오래된 슬로우 로그를 제거하고 새로운 슬로우 로그를 추가
 slowlog-max-len 128 | 슬로우 로그의 최대 개수 지정
+
+
 LATENCY MONITOR | Latency Monitor : 시간을 millisecond로 설정해서, 레디스 서버에서 실행되는 명령/오퍼레이션의 수행시간이 설정한 시간 이상이면 기록해서 분석할 수 있는 레디스 서버 성능 분석 도구
 latency-monitor-threshold 0 | 단위 : millisecond1 이상 : Latency Monitor 활성화0 : Latency Monitor 비활성화
+
+
 ADVANCED CONFIG | 사용이유 : 메모리를 최대한 적게 사용하기 위해 데이터의 타입이나 길이에 따라 다른 인코딩 방식을 사용한다.
 hash-max-listpack-entries 512 | 해시 데이터에서 listpack 인코딩을 사용하여 저장할 데이터 개수를 지정한다. 이 개수보다 많아지게 되면 hashtable 인코딩이 사용 된다.
 hash-max-listpack-value 64 | 해시 데이터에서 listpack 인코딩을 사용하여 저장할 데이터의 크기를 지정한다. 이 크기보다 커지게 되면 hashtable 인코딩이 사용(64Byte)
