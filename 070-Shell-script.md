@@ -119,3 +119,231 @@ main() {
 main
 
 ```
+
+# [모듈 설치]
+```
+#!/bin/bash
+
+# 공통 재시도 함수
+## 디렉터리 생성, 파일 다운로드, deploy-webhwpctrl.yml 치환, git push, 압축해제
+function RETRY_RUN() {
+    local CMD="$1"
+    local MAX_TRY=3
+    local TRY=1
+
+    while [ $TRY -le $MAX_TRY ]; do
+        echo "[시도 $TRY/$MAX_TRY] 실행: $CMD"
+        if eval "$CMD"; then
+            echo "[성공]"
+            return 0
+        fi
+
+        TRY=$((TRY+1))  
+        sleep 1
+
+    done
+    echo "$MAX_TRY회 모두 실패 → 스크립트 종료"
+    exit 1
+}
+
+function MODULE_FILE_DOWN() {
+    # PATCH POD 존재 여부 확인(설치 경로 설정)
+    CHECK_POD=$(kubectl get deployment -n patch patch --ignore-not-found)
+    # NAS 경로 (ex: /data), dirname으로 상위 경로 추출
+    NAS_PATH=$(dirname "$(kubectl describe deploy gw -n webapps | grep -A 2 'nfs-vol-data' | tail -n 1 | awk '{print $2}')")
+    # 다운로드 URL 및 출력 파일 경로 설정
+    DOWNLOAD_URL="https://kdocker.amaranth10.co.kr/api/v4/projects/702/repository/files/module_install.tar.gz/raw?ref=master"
+
+    # 설치 경로 설정
+    if [ -n "$CHECK_POD" ]; then
+        BASE_PATH="${NAS_PATH}/data/patch"
+    else
+        BASE_PATH="/home/install"
+    fi
+
+    OUT_FILE="$BASE_PATH/module_add/module_install.tar.gz"
+    # 디렉터리 생성
+    RETRY_RUN "mkdir -p $BASE_PATH/module_add"
+
+    if [ -f "$BASE_PATH/module_add/module_install/webhwpctrl/deploy-webhwpctrl-v2.yml" ]; then
+        echo "이미 디렉터리/파일이 존재합니다 → 압축파일 다운로드 생략"
+    else
+        RETRY_RUN "curl -s -X GET --header \"PRIVATE-TOKEN: YE-Gp1-sudfnc1xnGVPt\" \"$DOWNLOAD_URL\" -o \"$OUT_FILE\""
+        RETRY_RUN "tar -xzf \"$OUT_FILE\" -C \"$BASE_PATH/module_add\""
+        echo "다운로드 및 압축해제 완료"
+    fi
+}
+
+# cm-auth.yaml, nginx-cm.yaml 수정 함수
+function CM_EDIT() {  
+    local MAX_TRY=3
+    local TRY=1
+
+    while [ $TRY -le $MAX_TRY ]; do
+        read -p "GCMSID 값을 입력하세요 (예: 29135): " GCMSID
+        GCMS_DIR="${BASE_PATH}/gcmsAmaranth${GCMSID}"
+        # 디렉터리 확인
+        if [ -d "$GCMS_DIR" ]; then
+            break
+        fi
+
+        echo "디렉터리가 없습니다. 다시 입력해주세요"
+        TRY=$((TRY+1))
+    done
+
+    if [ $TRY -gt $MAX_TRY ]; then
+        echo "${MAX_TRY}회 모두 실패 → 스크립트를 종료합니다."
+        exit 1
+    fi
+
+    # cm-auth.yaml, nginx-cm.yaml 경로 설정
+    CM_AUTH="${GCMS_DIR}/auth/cm/cm-auth.yaml"
+    CM_NGINX="${GCMS_DIR}/nginx/cm/cm-nginx.yaml"
+
+    # auth, nginx 백업 생성
+    RETRY_RUN "cp \"$CM_AUTH\" \"${CM_AUTH}.bak\""
+    RETRY_RUN "cp \"$CM_NGINX\" \"${CM_NGINX}.bak\""
+
+    # cm-nginx.yaml -> location ~ /( 로 시작하고 event, apiproxy 포함된 라인 찾기
+    NGINX_NUM=$(awk '/^[[:space:]]*location[[:space:]]+~[[:space:]]+\/\(/ && /event/ && /apiproxy/ {print NR; exit}' "$CM_NGINX")
+
+    # location 라인을 찾지 못한 경우 종료
+    if [ -z "$NGINX_NUM" ]; then
+        echo "location 라인을 찾을 수 없습니다"
+        exit 1
+    fi
+       
+    WEBHWP=("webhwpctrl" "webhwpctrl-admin")
+    for HWP in "${WEBHWP[@]}"; do
+        # location 목록에 존재하지 않으면 항목 추가 및 검증
+        # 1. 줄 끝 공백 제거
+        # 2. )/{ , ) / {, )    / { 등 공백 제거 
+        # 3. 치환 후 존재 여부 검증
+        if ! sed -n "${NGINX_NUM}p" "$CM_NGINX" | grep -qE "(\(|\|)${HWP}(\||\))"; then
+            RETRY_RUN "
+                sed -i \"${NGINX_NUM}s/[[:space:]]*$//\" \"$CM_NGINX\" &&
+                sed -i \"${NGINX_NUM}s/)[[:space:]]*\/[[:space:]]*{/|${HWP})\/ {/\" \"$CM_NGINX\" &&
+                sed -n \"${NGINX_NUM}p\" \"$CM_NGINX\" | grep -qE \"(\\(|\\|)${HWP}(\\||\\))\"
+            "
+        fi
+    
+        # auth ROUTING
+        # 1. routing, freepath, request 마지막 줄 번호 조회
+        # 2. 마지막 줄 바로 아래 Klago.freepath.${HWP}=* 추가
+        # 3. 검증
+        if ! grep -qF "Klago.routing.${HWP}=webhwpctrl-svc.webapps:8080" "$CM_AUTH"; then
+            RETRY_RUN "
+                ROUT_LINE=\$(grep -n 'Klago.routing.' \"$CM_AUTH\" | tail -n 1 | cut -d ':' -f1) &&
+                sed -i \"\${ROUT_LINE} a\\"Klago.routing.${HWP}=webhwpctrl-svc.webapps:8080"\" \"$CM_AUTH\" &&
+                grep -qF \""Klago.routing.${HWP}=webhwpctrl-svc.webapps:8080"\" \"$CM_AUTH\"
+            "
+        fi
+
+        # auth FREEPATH
+        if ! grep -qF "Klago.freepath.${HWP}=*" "$CM_AUTH"; then
+            RETRY_RUN "
+                FREE_LINE=\$(grep -n 'Klago.freepath.' \"$CM_AUTH\" | tail -n 1 | cut -d ':' -f1) &&
+                sed -i \"\${FREE_LINE} a\\Klago.freepath.${HWP}=*\" \"$CM_AUTH\" &&
+                grep -qF \"Klago.freepath.${HWP}=*\" \"$CM_AUTH\"
+            "
+        fi
+
+        # auth REQUEST
+        if ! grep -qE \"\\|${HWP}(\\||$)\" \"$CM_AUTH\"; then
+            RETRY_RUN "
+                REQU_LINE=\$(grep -n 'Klago.request.body.out' \"$CM_AUTH\" | tail -n 1 | cut -d ':' -f1) &&
+                sed -i \"\${REQU_LINE}s/\\$/|${HWP}/\" \"$CM_AUTH\" &&
+                grep -qE \"\\|${HWP}(\\||$)\" \"$CM_AUTH\"
+            "
+        fi
+
+    done
+    RETRY_RUN "kubectl apply -f \"$CM_AUTH\""
+    RETRY_RUN "kubectl apply -f \"$CM_NGINX\""
+}
+
+function FILE_REPLACE() {
+    # webhwpctrl-v2 다운로드 파일 경로
+    HWP2_PATH="${BASE_PATH}/module_add/module_install/webhwpctrl/deploy-webhwpctrl-v2.yml"
+
+    # 소스 파일 존재 여부 확인
+    if [ ! -f "$HWP2_PATH" ]; then
+        echo "소스 파일이 존재하지 않습니다: $HWP2_PATH"
+        exit 1
+    fi
+
+    RETRY_RUN "cp \"$HWP2_PATH\" \"${GCMS_DIR}/webapps/deploy\"" 
+
+    #  gw 배포 이미지 태그 추출
+    IMAGE=$(kubectl get deploy gw -n webapps -o jsonpath='{.spec.template.spec.containers[0].image}' | awk -F: '{print $NF}')
+    
+    # 1. 치환
+    # 2. 검증
+    RETRY_RUN "
+        sed -i \"s|/var_data|${NAS_PATH}|g\" \"${GCMS_DIR}/webapps/deploy/deploy-webhwpctrl-v2.yml\" &&
+        grep -q \"${NAS_PATH}\" \"${GCMS_DIR}/webapps/deploy/deploy-webhwpctrl-v2.yml\"
+    "
+    RETRY_RUN "
+        sed -i \"s|:lastest|:${IMAGE}|g\" \"${GCMS_DIR}/webapps/deploy/deploy-webhwpctrl-v2.yml\" &&
+        grep -q \":${IMAGE}\" \"${GCMS_DIR}/webapps/deploy/deploy-webhwpctrl-v2.yml\"
+    "
+    
+    if [ -f "${GCMS_DIR}/webapps/deploy/deploy-webhwpctrl.yml" ]; then
+        RETRY_RUN "mv \"${GCMS_DIR}/webapps/deploy/deploy-webhwpctrl.yml\" \"${GCMS_DIR}/webapps/deploy/deploy-webhwpctrl.yml.bak\""
+    fi
+    
+    cd "$GCMS_DIR"
+    # git push
+    RETRY_RUN "git add --all && git commit -m \"웹한글기안기v2 설치\" && git push"
+}
+
+function LICENSE_DIR_CREATE() {
+
+    # webhwpctrl 기본 디렉터리
+    LICENSE_PATH="${NAS_PATH}/data/webhwpctrl"
+    CUST_PATH="${LICENSE_PATH}/customfont"
+    FRON_PATH="${LICENSE_PATH}/Fonts"
+
+    # 디렉터리 생성
+    RETRY_RUN "mkdir -p \"${LICENSE_PATH}/customfont\" \"${LICENSE_PATH}/Fonts\""
+    # 권한 변경, 검증
+    RETRY_RUN "chown -R 1000:1000 \"$LICENSE_PATH\" && stat -c '%u' \"$LICENSE_PATH\" | grep -q '^1000$'"
+
+}
+
+function POD_DEPLOY() {
+
+    echo " Pod 적용 시작 "
+    # auth 파드 적용
+    RETRY_RUN "kubectl rollout restart deployment go-auth -n auth"
+
+    # nginx 파드 적용 
+    RETRY_RUN "kubectl rollout restart deployment nginx nginx-front -n nginx"
+
+    # 웹한글기안기 v2 배포
+    RETRY_RUN "kubectl apply -f \"${GCMS_DIR}/webapps/deploy/deploy-webhwpctrl-v2.yml\""
+
+}
+
+#웹한글기안기 v2 설치 스크립트
+main() {
+
+    #module_install.tar.gz 다운로드 및 압축해제
+    MODULE_FILE_DOWN
+
+    # auth, nginx cm.yaml수정
+    CM_EDIT
+
+    # deploy-webhwpctrl-v2.yml 치환 및 git push
+    FILE_REPLACE
+
+    # 라이선스 디렉터리 생성 및 권한 변경
+    LICENSE_DIR_CREATE
+
+    # 웹한글기안기 v2 배포 파드 적용
+    POD_DEPLOY
+}
+
+main
+
+```
