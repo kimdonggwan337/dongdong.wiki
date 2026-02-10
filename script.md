@@ -1,3 +1,4 @@
+```
 #!/bin/bash
 
 # === 설정 ===
@@ -296,3 +297,5 @@ for PROP_FILE_MAIL in "${PROP_FILES_MAIL[@]}"; do
 done
 
 exit "$overall_rc"
+
+```
